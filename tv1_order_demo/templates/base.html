@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Đặt hàng sỉ{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="page-shell header-inner">
+            <div>
+                <p class="eyebrow">TV1 · Module đặt hàng</p>
+                <h1>Đặt hàng dành cho khách sỉ</h1>
+            </div>
+            <span class="header-badge">Wholesale</span>
+        </div>
+    </header>
+    <main class="page-shell">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="page-shell site-footer">Demo phục vụ môn Phân tích và thiết kế hệ thống thông tin</footer>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Tạo đơn đặt sỉ{% endblock %}
+{% block content %}
+<section class="intro-row">
+    <div>
+        <h2>Tạo đơn đặt sỉ mới</h2>
+        <p>Chọn mặt hàng, nhập số lượng và thông tin nhận hàng. Đơn mới sẽ được gửi ở trạng thái chờ duyệt.</p>
+    </div>
+    <span class="status status-pending">{{ status_label }}</span>
+</section>
+
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+{% if customer %}
+<form method="post" action="{{ url_for('submit_order') }}" id="order-form">
+    <section class="card">
+        <div class="section-heading">
+            <span class="step">01</span>
+            <div><h3>Thông tin khách sỉ</h3><p>Khách hàng mẫu đang đăng nhập</p></div>
+        </div>
+        <div class="customer-grid">
+            <div><span>Mã khách sỉ</span><strong>{{ customer.customer_code }}</strong></div>
+            <div><span>Họ và tên</span><strong>{{ customer.full_name }}</strong></div>
+            <div><span>Số điện thoại</span><strong>{{ customer.phone }}</strong></div>
+            <div><span>Email</span><strong>{{ customer.email }}</strong></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-heading">
+            <span class="step">02</span>
+            <div><h3>Chọn mặt hàng</h3><p>Tổng số lượng tối thiểu cho một đơn sỉ là {{ min_quantity }} sản phẩm</p></div>
+        </div>
+        <div class="table-wrap">
+            <table class="product-table">
+                <thead><tr><th>Chọn</th><th>Sản phẩm</th><th>SKU</th><th>Size</th><th>Màu sắc</th><th class="money">Đơn giá</th><th>Số lượng</th></tr></thead>
+                <tbody>
+                {% for variant in variants %}
+                    {% set is_selected = variant.variant_id|string in selected %}
+                    <tr class="product-row{% if is_selected %} selected{% endif %}">
+                        <td><input class="item-check" type="checkbox" name="selected_variants" value="{{ variant.variant_id }}" aria-label="Chọn {{ variant.sku }}" {% if is_selected %}checked{% endif %}></td>
+                        <td><strong>{{ variant.product_name }}</strong><small>{{ variant.product_code }}</small></td>
+                        <td><span class="sku">{{ variant.sku }}</span></td>
+                        <td>{{ variant.size }}</td><td>{{ variant.color }}</td>
+                        <td class="money" data-unit-price="{{ variant.unit_price }}">{{ variant.unit_price|vnd }}</td>
+                        <td><input class="quantity-input" type="number" name="quantity_{{ variant.variant_id }}" min="1" step="1" inputmode="numeric" value="{{ selected.get(variant.variant_id|string, '') }}" aria-label="Số lượng {{ variant.sku }}"></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="empty-state">Chưa có mặt hàng đang kinh doanh.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-heading"><span class="step">03</span><div><h3>Thông tin nhận hàng</h3><p>Các trường có dấu * là bắt buộc</p></div></div>
+        <div class="form-grid">
+            <label>Tên người nhận *<input type="text" name="receiver_name" maxlength="120" required value="{{ form_data.get('receiver_name', '') }}"></label>
+            <label>Số điện thoại người nhận *<input type="tel" name="receiver_phone" maxlength="30" required value="{{ form_data.get('receiver_phone', '') }}"></label>
+            <label class="full-width">Địa chỉ nhận hàng *<textarea name="shipping_address" rows="3" maxlength="500" required>{{ form_data.get('shipping_address', '') }}</textarea></label>
+            <label class="full-width">Ghi chú<textarea name="note" rows="3" maxlength="1000" placeholder="Ví dụ: giao hàng trong giờ hành chính">{{ form_data.get('note', '') }}</textarea></label>
+        </div>
+    </section>
+
+    <section class="summary-card">
+        <div><span>Số mặt hàng đã chọn</span><strong id="selected-count">0</strong></div>
+        <div><span>Tổng số lượng</span><strong id="total-quantity">0</strong></div>
+        <div><span>Tổng tiền tạm tính</span><strong id="subtotal">0 ₫</strong></div>
+        <div><span>Trạng thái dự kiến</span><strong class="pending-text">{{ status_label }}</strong></div>
+        <button type="submit" {% if not variants %}disabled{% endif %}>Xác nhận tạo đơn đặt sỉ</button>
+    </section>
+</form>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/order.js') }}"></script>{% endblock %}

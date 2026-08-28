@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Tạo đơn thành công{% endblock %}
+{% block content %}
+<section class="success-hero">
+    <div class="success-icon">✓</div>
+    <p class="eyebrow">Đã ghi nhận đơn hàng</p>
+    <h2>Tạo đơn đặt sỉ thành công</h2>
+    <p>Đơn hàng của <strong>{{ order.customer.full_name }}</strong> đã được lưu và đang chờ bộ phận phụ trách duyệt.</p>
+    <div class="order-code"><span>Mã đơn hàng</span><strong>{{ order.order_code }}</strong></div>
+</section>
+
+<section class="card">
+    <div class="section-heading"><span class="step">✓</span><div><h3>Chi tiết đơn hàng</h3><p>Đơn giá và tổng tiền đã được máy chủ tính lại từ cơ sở dữ liệu</p></div></div>
+    <div class="table-wrap">
+        <table class="product-table">
+            <thead><tr><th>Sản phẩm</th><th>SKU</th><th>Phân loại</th><th class="money">Đơn giá</th><th class="money">Số lượng</th><th class="money">Thành tiền</th></tr></thead>
+            <tbody>{% for item in order['items'] %}<tr><td><strong>{{ item.product_name }}</strong></td><td><span class="sku">{{ item.sku }}</span></td><td>{{ item.size }} · {{ item.color }}</td><td class="money">{{ item.unit_price|vnd }}</td><td class="money">{{ item.quantity }}</td><td class="money"><strong>{{ item.line_total|vnd }}</strong></td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    <div class="success-totals">
+        <div><span>Tổng số lượng</span><strong>{{ order.total_quantity }}</strong></div>
+        <div><span>Tổng tiền tạm tính</span><strong>{{ order.subtotal|vnd }}</strong></div>
+        <div><span>Trạng thái</span><strong class="pending-text">{{ order.status_label }}</strong></div>
+    </div>
+</section>
+<div class="center-actions"><a class="button-secondary" href="{{ url_for('order_form') }}">← Tạo đơn hàng mới</a></div>
+{% endblock %}
